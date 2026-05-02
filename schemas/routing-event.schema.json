@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.nexusflow.local/routing-event.schema.json",
+  "title": "RoutingEvent",
+  "type": "object",
+  "required": ["routing_event_id", "tenant_id", "source_type", "source_id", "destination", "status", "created_at"],
+  "properties": {
+    "routing_event_id": {"type": "string", "format": "uuid"},
+    "tenant_id": {"type": "string", "format": "uuid"},
+    "source_type": {"type": "string", "enum": ["thread", "message", "insight"]},
+    "source_id": {"type": "string", "format": "uuid"},
+    "destination": {"type": "string"},
+    "routing_rule_id": {"type": "string"},
+    "status": {"type": "string", "enum": ["requested", "completed", "failed", "dead_lettered"]},
+    "retry_count": {"type": "integer", "minimum": 0},
+    "failure_reason": {"type": "string"},
+    "created_at": {"type": "string", "format": "date-time"},
+    "updated_at": {"type": "string", "format": "date-time"}
+  },
+  "additionalProperties": false
+}
