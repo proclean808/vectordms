@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.nexusflow.local/ingest-event.schema.json",
+  "title": "IngestEvent",
+  "type": "object",
+  "required": ["event_id", "tenant_id", "platform_source", "ingest_mode", "received_at", "payload"],
+  "properties": {
+    "event_id": {"type": "string", "format": "uuid"},
+    "tenant_id": {"type": "string", "format": "uuid"},
+    "platform_source": {"type": "string"},
+    "ingest_mode": {"type": "string", "enum": ["realtime", "batch"]},
+    "received_at": {"type": "string", "format": "date-time"},
+    "ingestion_source_id": {"type": "string"},
+    "provider_metadata": {"type": "object"},
+    "payload": {"type": "object"}
+  },
+  "additionalProperties": false
+}
