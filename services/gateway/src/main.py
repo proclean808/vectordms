@@ -3,19 +3,20 @@ from __future__ import annotations
 import os
 from uuid import UUID
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, Header, HTTPException
 from pydantic import BaseModel, Field
 
+from libs.clients import EventBusPublisher
 from libs.core_models.python import IngestEvent, IngestMode
-
-
-NATS_SUBJECT_INGEST_RECEIVED = "nexusflow.ingest.received"
+from libs.events import NEXUSFLOW_INGEST_RECEIVED
 
 app = FastAPI(
     title="NexusFlow Gateway",
-    version="0.1.0",
+    version="0.2.0",
     description="Public ingestion edge for cross-channel AI thread export events.",
 )
+
+publisher = EventBusPublisher()
 
 
 class IngestRequest(BaseModel):
@@ -27,6 +28,12 @@ class IngestRequest(BaseModel):
     payload: dict
 
 
+class IngestResponse(BaseModel):
+    event: IngestEvent
+    published_subject: str
+    publish_mode: str
+
+
 @app.get("/health")
 def health() -> dict[str, str]:
     return {
@@ -36,14 +43,22 @@ def health() -> dict[str, str]:
     }
 
 
-@app.post("/v1/ingest", response_model=IngestEvent)
-def ingest(request: IngestRequest) -> IngestEvent:
+@app.post("/v1/ingest", response_model=IngestResponse)
+async def ingest(
+    request: IngestRequest,
+    x_nexusflow_tenant: str | None = Header(default=None),
+) -> IngestResponse:
     if not request.payload:
         raise HTTPException(status_code=400, detail="payload is required")
 
-    event = IngestEvent(**request.model_dump())
+    if x_nexusflow_tenant and x_nexusflow_tenant != str(request.tenant_id):
+        raise HTTPException(status_code=403, detail="tenant header does not match payload tenant_id")
 
-    # TODO: publish to NATS JetStream subject:
-    # nexusflow.ingest.received
-    # This stub intentionally returns the canonical event so contract tests can stabilize first.
-    return event
+    event = IngestEvent(**request.model_dump())
+    published = await publisher.publish(NEXUSFLOW_INGEST_RECEIVED, event.model_dump(mode="json"))
+
+    return IngestResponse(
+        event=event,
+        published_subject=published.subject,
+        publish_mode=published.mode,
+    )
