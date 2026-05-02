@@ -1,0 +1,46 @@
+version: 1
+rules:
+  - id: route-insights-to-membrain
+    description: Route verified or reviewable insights into MemBRAIN memory layer.
+    source_type: insight
+    when:
+      insight_type:
+        - decision
+        - feature_request
+        - risk
+        - finding
+        - action_item
+        - knowledge_gap
+      minimum_confidence: 0.70
+      allowed_classifications:
+        - Public
+        - Internal
+        - Confidential
+    destinations:
+      - type: memory
+        name: membrain
+        mode: upsert
+
+  - id: route-critical-to-audit-only
+    description: Keep restricted and critical content out of general memory systems.
+    source_type: message
+    when:
+      classifications:
+        - Restricted
+        - Critical
+    destinations:
+      - type: audit
+        name: internal-ledger
+        mode: append_only
+
+  - id: route-action-items-to-project-system
+    description: Route action items into project management adapter queue.
+    source_type: insight
+    when:
+      insight_type:
+        - action_item
+      minimum_confidence: 0.80
+    destinations:
+      - type: project_management
+        name: default-project-adapter
+        mode: create_task
