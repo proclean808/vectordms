@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.nexusflow.local/thread.schema.json",
+  "title": "Thread",
+  "type": "object",
+  "required": ["thread_id", "tenant_id", "platform_source", "classification", "status", "created_at"],
+  "properties": {
+    "thread_id": {"type": "string", "format": "uuid"},
+    "tenant_id": {"type": "string", "format": "uuid"},
+    "platform_source": {"type": "string"},
+    "model_id": {"type": "string"},
+    "user_id": {"type": "string", "format": "uuid"},
+    "project_id": {"type": "string", "format": "uuid"},
+    "topic_tags": {"type": "array", "items": {"type": "string"}},
+    "classification": {"type": "string", "enum": ["Public", "Internal", "Confidential", "Restricted", "Critical"]},
+    "status": {"type": "string", "enum": ["active", "archived", "quarantined", "deleted"]},
+    "created_at": {"type": "string", "format": "date-time"},
+    "last_activity": {"type": "string", "format": "date-time"},
+    "message_count": {"type": "integer", "minimum": 0},
+    "token_count": {"type": "integer", "minimum": 0},
+    "extracted_entities": {"type": "object"},
+    "confidence_score": {"type": "number", "minimum": 0, "maximum": 1},
+    "risk_tags": {"type": "array", "items": {"type": "string"}}
+  },
+  "additionalProperties": false
+}
