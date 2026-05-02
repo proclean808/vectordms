@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.nexusflow.local/user.schema.json",
+  "title": "User",
+  "type": "object",
+  "required": ["user_id", "tenant_id", "role", "created_at"],
+  "properties": {
+    "user_id": {"type": "string", "format": "uuid"},
+    "tenant_id": {"type": "string", "format": "uuid"},
+    "email_hash": {"type": "string"},
+    "role": {"type": "string", "enum": ["admin", "analyst", "user", "viewer"]},
+    "project_access": {"type": "array", "items": {"type": "string", "format": "uuid"}},
+    "platform_accounts": {"type": "array", "items": {"type": "object"}},
+    "preferences": {"type": "object"},
+    "created_at": {"type": "string", "format": "date-time"},
+    "last_login_at": {"type": "string", "format": "date-time"}
+  },
+  "additionalProperties": false
+}
